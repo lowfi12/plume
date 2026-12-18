@@ -28,7 +28,6 @@ def test_ks_sites_coordinated():
         if site["country"] == "XK":
             assert 42.6 < site["lat"] < 42.75
             assert 21.0 < site["lon"] < 21.2
-            # ^ dont ever touch this buddy
 
 
 def km_between(a, b):
