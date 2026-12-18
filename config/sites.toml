@@ -1,0 +1,113 @@
+[[site]]
+name= "Kosova A"
+lat = 42.676454
+lon = 21.085922
+country = "XK"
+fuel = "lignite"
+role = "target"
+units = ["A3", "A4", "A5"]
+
+[[site]]
+name = "Kosova B"
+lat = 42.69312
+lon = 21.056002
+country = "XK"
+fuel = "lignite"
+role = "target"
+units = ["B1", "B2"]
+
+[[site]]
+name = "Prishtina"
+lat = 42.6629
+lon = 21.1655
+country = "XK"
+fuel = "city"
+role = "city"
+
+# train = we pull the hourly stack data here and use to train the correction for the machine
+# city = for Prishtina we keep it out of the plants numbers, due to heat and whatnot from Prishtina we cut it
+
+
+[[site]]
+name = "Hunter"
+country = "US"
+state = "UT"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Huntington"
+country = "US"
+state = "UT"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Intermountain"
+country = "US"
+state = "UT"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Thomas Hill"
+country = "US"
+state = "MO"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "New Madrid"
+country = "US"
+state = "MO"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Labadie"
+country = "US"
+state = "MO"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Miami Fort"
+country = "US"
+state = "OH"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Coal Creek"
+country = "US"
+state = "ND"
+fuel = "lignite"
+role = "cluster"
+
+[[site]]
+name = "Antelope Valley"
+country = "US"
+state = "ND"
+fuel = "lignite"
+role = "cluster"
+
+[[site]]
+name = "Milton R. Young"
+country = "US"
+state = "ND"
+fuel = "lignite"
+role = "cluster"
+
+[[site]]
+name = "Leland Olds"
+country = "US"
+state = "ND"
+fuel = "lignite"
+role = "cluster"
+
+[[site]]
+name = "Coyote"
+country = "US"
+state = "ND"
+fuel = "lignite"
+role = "cluster"
