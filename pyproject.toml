@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "plume"
 version = "0.1.0"
-description = "Kosovo's coal plants, measured from space."
+description = "Kosovo's coal plant pollution measurments form satellites."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
