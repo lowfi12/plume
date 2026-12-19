@@ -27,9 +27,11 @@ role = "city"
 # train = we pull the hourly stack data here and use to train the correction for the machine
 # city = for Prishtina we keep it out of the plants numbers, due to heat and whatnot from Prishtina we cut it
 
-
 [[site]]
 name = "Hunter"
+facility_id = 6165
+lat = 39.1747
+lon = -111.0289
 country = "US"
 state = "UT"
 fuel = "coal"
@@ -37,6 +39,9 @@ role = "train"
 
 [[site]]
 name = "Huntington"
+facility_id = 8069
+lat = 39.3792
+lon = -111.0781
 country = "US"
 state = "UT"
 fuel = "coal"
@@ -44,6 +49,9 @@ role = "train"
 
 [[site]]
 name = "Intermountain"
+facility_id = 6481
+lat = 39.5035
+lon = -112.5811
 country = "US"
 state = "UT"
 fuel = "coal"
@@ -51,6 +59,9 @@ role = "train"
 
 [[site]]
 name = "Thomas Hill"
+facility_id = 2168
+lat = 39.5531
+lon = -92.6392
 country = "US"
 state = "MO"
 fuel = "coal"
@@ -58,6 +69,9 @@ role = "train"
 
 [[site]]
 name = "New Madrid"
+facility_id = 2167
+lat = 36.5147
+lon = -89.5617
 country = "US"
 state = "MO"
 fuel = "coal"
@@ -65,6 +79,9 @@ role = "train"
 
 [[site]]
 name = "Labadie"
+facility_id = 2103
+lat = 38.5583
+lon = -90.8361
 country = "US"
 state = "MO"
 fuel = "coal"
@@ -72,6 +89,9 @@ role = "train"
 
 [[site]]
 name = "Miami Fort"
+facility_id = 2832
+lat = 39.1131
+lon = -84.8031
 country = "US"
 state = "OH"
 fuel = "coal"
@@ -79,6 +99,9 @@ role = "train"
 
 [[site]]
 name = "Coal Creek"
+facility_id = 6030
+lat = 47.3761
+lon = -101.1567
 country = "US"
 state = "ND"
 fuel = "lignite"
@@ -86,6 +109,9 @@ role = "cluster"
 
 [[site]]
 name = "Antelope Valley"
+facility_id = 6469
+lat = 47.3714
+lon = -101.8344
 country = "US"
 state = "ND"
 fuel = "lignite"
@@ -93,6 +119,9 @@ role = "cluster"
 
 [[site]]
 name = "Milton R. Young"
+facility_id = 2823
+lat = 47.0664
+lon = -101.2139
 country = "US"
 state = "ND"
 fuel = "lignite"
@@ -100,6 +129,9 @@ role = "cluster"
 
 [[site]]
 name = "Leland Olds"
+facility_id = 2817
+lat = 47.2819
+lon = -101.3194
 country = "US"
 state = "ND"
 fuel = "lignite"
@@ -107,6 +139,9 @@ role = "cluster"
 
 [[site]]
 name = "Coyote"
+facility_id = 8222
+lat = 47.2217
+lon = -101.8139
 country = "US"
 state = "ND"
 fuel = "lignite"

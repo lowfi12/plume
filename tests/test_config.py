@@ -42,3 +42,11 @@ def test_geometry_matchesplan():
     assert km_between(a, b) == pytest.approx(3.1, abs=0.1)
     assert km_between(a, city) == pytest.approx(6.7, abs=0.1)
     assert km_between(b, city) == pytest.approx(9.6, abs=0.1)
+
+
+def test_us_sites_have_ids_and_coordinates():
+    for site in config.load_sites():
+        if site["country"] == "US":
+            assert isinstance(site["facility_id"], int)
+            assert 30 < site["lat"] < 50
+            assert -115 < site["lon"] < -80
