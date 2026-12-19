@@ -1,0 +1,54 @@
+import numpy as np
+import pytest
+
+from plume.synthetic import Source, make_scene
+
+physics = pytest.importorskip("plume.physics")
+
+Q = 10.0
+U = 5.0
+TAU = 2.5 * 3600
+NOISE = 1e-5
+BACKGROUND = 3e-5
+
+
+def recover(scene):
+    return physics.estimate_emission(scene)
+
+
+def test_noiseless_west_wind():
+    scene = make_scene([Source(0, 0, Q)], U, 270, background=BACKGROUND)
+    assert recover(scene) == pytest.approx(Q, rel=0.02)
+
+
+def test_realistic_noise():
+    estimates = []
+    for seed in range(50):
+        scene = make_scene(
+            [Source(0, 0, Q)], U, 270, background=BACKGROUND, noise_std=NOISE, seed=seed
+        )
+        estimates.append(recover(scene))
+    assert np.mean(estimates) == pytest.approx(Q, rel=0.15)
+
+
+@pytest.mark.parametrize("wind_from", [0, 45, 135, 200, 330])
+def test_any_wind_direction(wind_from):
+    scene = make_scene([Source(0, 0, Q)], U, wind_from, background=BACKGROUND)
+    assert recover(scene) == pytest.approx(Q, rel=0.02)
+
+
+def test_decay_corrected():
+    scene = make_scene([Source(0, 0, Q)], U, 270, tau_s=TAU, background=BACKGROUND)
+    assert recover(scene) == pytest.approx(Q, rel=0.05)
+
+
+@pytest.mark.xfail(strict=True, reason="Phase 4: Prishtina handling not written yet")
+def test_parallel_city_plume():
+    scene = make_scene([Source(0, 0, Q), Source(0, -7000, 5.0)], U, 270, background=BACKGROUND)
+    assert recover(scene) == pytest.approx(Q, rel=0.10)
+
+
+@pytest.mark.parametrize("growth", [0.05, 0.2])
+def test_plume_width_doesnt_matter(growth):
+    scene = make_scene([Source(0, 0, Q)], U, 270, background=BACKGROUND, growth=growth)
+    assert recover(scene) == pytest.approx(Q, rel=0.05)
