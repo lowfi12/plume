@@ -38,7 +38,7 @@ def main():
                     f"{datetime.now().isoformat(timespec='seconds')}  {path.name}  {rows} rows\n"
                 )
             print(f"{site['name']:<16} {begin[:7]}  {rows} rows")
-            time.sleep(2) #EPA bitching so we fix with this :3
+            time.sleep(2)  # EPA bitching so we fix with this :3
 
     tables = []
     for path in sorted(RAW.glob(f"*_{args.year}-*.json")):

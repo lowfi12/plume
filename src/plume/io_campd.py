@@ -16,6 +16,7 @@ def month_ranges(year):
         ranges.append((month, f"{year}-{month:02d}-01", f"{year}-{month:02d}-{last_day:02d}"))
     return ranges
 
+
 def fetch_hourly(facility_id, begin, end, api_key, attempts=5):
     for attempt in range(1, attempts + 1):
         response = requests.get(
@@ -42,4 +43,3 @@ def plant_hourly(records):
     )
     plant["nox_kg_h"] = units.lb_to_kg(plant["nox_lbs"])
     return plant.drop(columns="nox_lbs").rename(columns={"facilityId": "facility_id"})
-

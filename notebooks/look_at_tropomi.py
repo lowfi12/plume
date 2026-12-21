@@ -7,9 +7,9 @@ from harmony import BBox, Client, Collection, Request
 from plume.config import REPO_ROOT, get_secret
 
 COLLECTION = "C2089270961-GES_DISC"  # TROPOMI Version 2
-OUT = REPO_ROOT / "data"/"raw"/"tropomi_look"
+OUT = REPO_ROOT / "data" / "raw" / "tropomi_look"
 
-client  = Client(auth=(get_secret("EARTHDATA_USERNAME"), get_secret("EARTHDATA_PASSWORD")))
+client = Client(auth=(get_secret("EARTHDATA_USERNAME"), get_secret("EARTHDATA_PASSWORD")))
 
 request = Request(
     collection=Collection(id=COLLECTION),

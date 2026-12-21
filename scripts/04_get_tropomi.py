@@ -1,6 +1,7 @@
-"""Utiliziing NASA's Harmony API, we download TROPOMI NO2 data for the US sites to train our model"""
+"""Utiliziing NASA's Harmony API, we download TROPOMI NO2 data for Obiliq and the US sites"""
 
 import argparse
+import time
 from datetime import datetime
 
 from harmony import Client
@@ -33,16 +34,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--us-year", type=int, default=2021)
     parser.add_argument("--test", action="store_true", help="Obiliq, July 2021 only")
+    parser.add_argument("--obiliq-only", action="store_true", help="skip the US plants")
     args = parser.parse_args()
 
     client = Client(
         auth=(config.get_secret("EARTHDATA_USERNAME"), config.get_secret("EARTHDATA_PASSWORD"))
     )
 
-    # this is essentially a pipelining thing, we should run downloads alongside one another
     pending = []
     for name, lat, lon, first, last in places(args.us_year):
-        if args.test and name != "obiliq":
+        if (args.test or args.obiliq_only) and name != "obiliq":
             continue
         months = [(2021, 7)] if args.test else io_tropomi.months_between(first, last)
         box = io_tropomi.box_around(lat, lon)
@@ -55,8 +56,8 @@ def main():
             if job_file.exists():
                 job_id = job_file.read_text().strip()
                 if not job_id:
-                        print(f"{name} {year}-{month:02d}: job file is empty, skipping")
-                        continue
+                    print(f"{name} {year}-{month:02d}: job file is empty, skipping")
+                    continue
             else:
                 try:
                     job_id = client.submit(io_tropomi.month_request(box, year, month))
@@ -69,19 +70,27 @@ def main():
             pending.append((name, year, month, folder, job_id))
     print(f"{len(pending)} months waiting at NASA")
 
-    for name, year, month, folder, job_id in pending:
-        try:
-            client.wait_for_processing(job_id)
+    while pending:
+        still_waiting = []
+        for name, year, month, folder, job_id in pending:
+            status = client.status(job_id)["status"]
+            if status in ("failed", "canceled"):
+                (folder / "job.txt").unlink(missing_ok=True)
+                print(f"{name} {year}-{month:02d} {status} at NASA, will resubmit next run")
+                continue
+            if status not in ("successful", "complete_with_errors"):
+                still_waiting.append((name, year, month, folder, job_id))
+                continue
             files = [f.result() for f in client.download_all(job_id, directory=str(folder))]
-        except Exception as error:  # noqa: BLE001  (harmony-py raises plain Exception)
-            (folder / "job.txt").unlink(missing_ok=True)
-            print(f"{name} {year}-{month:02d} failed, will resubmit next run: {error}")
-            continue
-        (folder / "done.txt").write_text(f"{job_id}\n{len(files)} files\n")
-        stamp = datetime.now().isoformat(timespec="seconds")
-        with open(LOG, "a") as log:
-            log.write(f"{stamp}  {name} {year}-{month:02d}  {len(files)} files\n")
-        print(f"{name:<16} {year}-{month:02d}  {len(files)} files")
+            (folder / "done.txt").write_text(f"{job_id}\n{len(files)} files\n{status}\n")
+            stamp = datetime.now().isoformat(timespec="seconds")
+            with open(LOG, "a") as log:
+                log.write(f"{stamp}  {name} {year}-{month:02d}  {len(files)} files\n")
+            print(f"{name:<16} {year}-{month:02d}  {len(files)} files")
+        pending = still_waiting
+        if pending:
+            print(f"{len(pending)} months still being cut at NASA, checking again in 5 minutes")
+            time.sleep(300)
 
 
 if __name__ == "__main__":

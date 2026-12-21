@@ -3,7 +3,7 @@ from datetime import datetime
 
 from harmony import BBox, Collection, Request
 
-COLLECTION = "C2089270961-GES_DISC"  
+COLLECTION = "C2089270961-GES_DISC"
 FIRST_DAY = datetime(2019, 8, 6)
 KM_PER_DEG_LAT = 111.32
 
