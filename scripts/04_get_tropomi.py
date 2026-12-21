@@ -54,8 +54,17 @@ def main():
             job_file = folder / "job.txt"
             if job_file.exists():
                 job_id = job_file.read_text().strip()
+                if not job_id:
+                        print(f"{name} {year}-{month:02d}: job file is empty, skipping")
+                        continue
             else:
-                job_id = client.submit(io_tropomi.month_request(box, year, month))
+                try:
+                    job_id = client.submit(io_tropomi.month_request(box, year, month))
+                except Exception as error:
+                    if "No matching granules" in str(error):
+                        print(f"{name} {year}-{month:02d}: no data at NASA yet, skipping")
+                        continue
+                    raise
                 job_file.write_text(job_id)
             pending.append((name, year, month, folder, job_id))
     print(f"{len(pending)} months waiting at NASA")
