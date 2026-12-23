@@ -1,5 +1,7 @@
 import math
 from datetime import datetime
+import netCDF4
+import numpy as np
 
 from harmony import BBox, Collection, Request
 
@@ -31,3 +33,20 @@ def month_request(box, year, month):
         spatial=BBox(*box),
         temporal={"start": start, "stop": stop},
     )
+
+def read(path):
+    with netCDF4.Dataset(path) as nc:
+        product = nc["PRODUCT"]
+        places = nc["PRODUCT/SUPPORT_DATA/GEOLOCATIONS"]
+        no2 = np.ma.filled(product["nitrogendioxide_tropospheric_column"][:], np.nan).ravel()
+        quality = np.ma.filled(product["qa_value"][:], 0).ravel()
+        lat = np.ma.filled(places["latitude_bounds"][:], np.nan).reshape(-1, 4)
+        lon = np.ma.filled(places["longitude_bounds"][:], np.nan).reshape(-1, 4)
+    good = (quality >= 0.75) & np.isfinite(no2) & np.isfinite(lat).all(axis=1)
+    return lat[good], lon[good], no2[good]
+
+
+def pixels_near(lat, lon):
+    near_lat = abs(lat.mean(axis=1) - 42.685) < 0.27
+    near_lon = abs(lon.mean(axis=1) - 21.07) < 0.37
+    return (near_lat & near_lon).sum()
