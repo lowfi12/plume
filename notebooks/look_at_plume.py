@@ -5,12 +5,13 @@ from matplotlib.collections import PolyCollection
 
 from plume import config, io_era5
 
-FOLDER = config.REPO_ROOT/ "data"/"raw"/"tropomi"/"obiliq"/"2021-07"
+FOLDER = config.REPO_ROOT / "data" / "raw" / "tropomi" / "obiliq" / "2021-07"
 PLACES = {
     "Kosova A": (42.676454, 21.085922),
     "Kosova B": (42.69312, 21.056002),
     "Prishtina": (42.6629, 21.1655),
 }
+
 
 def read(path):
     """Pixel corners"""
@@ -30,6 +31,7 @@ def pixels_near(lat, lon):
     near_lat = abs(lat.mean(axis=1) - 42.685) < 0.27
     near_lon = abs(lon.mean(axis=1) - 21.07) < 0.37
     return (near_lat & near_lon).sum()
+
 
 days = []
 for path in sorted(FOLDER.glob("*.nc*")):

@@ -17,7 +17,8 @@ PLACES = {
     "Prishtina": (42.6629, 21.1655, "s"),
 }
 
-#picks a top 3 clearest days :3
+
+# picks a top 3 clearest days :3
 def clearest_days(folder):
     best = {}
     for path in folder.glob("*.nc*"):
@@ -30,6 +31,7 @@ def clearest_days(folder):
             best[time.date()] = (count, time, lat, lon, no2)
     clearest = sorted(best.values(), key=lambda day: day[0], reverse=True)[:DAYS_PER_MONTH]
     return sorted(clearest, key=lambda day: day[1])
+
 
 def set_up_map():
     fig, ax = plt.subplots(figsize=(7, 6), layout="constrained")
@@ -45,6 +47,7 @@ def set_up_map():
     fig.colorbar(pixels, label="NO2 (µmol/m²)")
     return fig, ax, pixels
 
+
 def main():
     days = []
     for folder in sorted(TROPOMI.glob(f"{YEAR}-*")):
@@ -54,7 +57,7 @@ def main():
     fig, ax, pixels = set_up_map()
 
     def draw(day):
-        count, time, lat, lon, no2 = day
+        _count, time, lat, lon, no2 = day
         pixels.set_verts(np.stack([lon, lat], axis=-1))
         pixels.set_array(no2 * 1e6)
         ax.set_title(f"{time:%d %B %Y}", fontsize=16)

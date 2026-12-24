@@ -1,8 +1,8 @@
 import math
 from datetime import datetime
+
 import netCDF4
 import numpy as np
-
 from harmony import BBox, Collection, Request
 
 COLLECTION = "C2089270961-GES_DISC"
@@ -33,6 +33,7 @@ def month_request(box, year, month):
         spatial=BBox(*box),
         temporal={"start": start, "stop": stop},
     )
+
 
 def read(path):
     with netCDF4.Dataset(path) as nc:
