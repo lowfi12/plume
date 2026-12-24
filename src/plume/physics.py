@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.optimize import curve_fit
 
 CUTS_M = np.arange(7_500, 40_000, 5_000)
-CUT_LENGTH_M = 5_000
+CUT_LENGTH_M = 10_000
 HALF_WIDTH_M = 40_000
 
 ## the above is essentially 1. Distance downwind of each cut and how far to each side a cut looks
@@ -42,19 +42,31 @@ def fit_cut(side, no2):
 
 
 def turned_to_plume(scene):
-    """The same scene, with the wind turned up to 30 degrees to where most of the NO2 is."""
-
     def plume_strength(degree):
-        downwind, side = along_wind(scene.x, scene.y, scene.wind_from_degree + degree)
+        downwind, side = along_wind(
+            scene.x,
+            scene.y,
+            scene.wind_from_degree + degree,
+        )
+
         reach = (downwind > 5_000) & (downwind < 30_000)
         on_axis = reach & (np.abs(side) < 5_000)
         beside = reach & (np.abs(side) > 8_000) & (np.abs(side) < 20_000)
-        if on_axis.sum() < 10 or beside.sum() < 10:
+
+        if on_axis.sum() < 4 or beside.sum() < 4:
             return -np.inf
+
         return scene.no2[on_axis].mean() - scene.no2[beside].mean()
 
-    best = max(sorted(range(-30, 31, 5), key=abs), key=plume_strength)
-    return replace(scene, wind_from_degree=(scene.wind_from_degree + best) % 360)
+    best = max(
+        sorted(range(-30, 31, 5), key=abs),
+        key=plume_strength,
+    )
+
+    return replace(
+        scene,
+        wind_from_degree=(scene.wind_from_degree + best) % 360,
+    )
 
 
 def cross_sections(scene):

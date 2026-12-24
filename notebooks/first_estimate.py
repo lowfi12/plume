@@ -5,7 +5,7 @@ from plume import config, io_era5, io_tropomi, physics, units
 from plume.synthetic import Scene
 
 RAW = config.REPO_ROOT / "data" / "raw"
-PLANTS_LAT, PLANTS_LON = 42.685, 21.07  
+PLANTS_LAT, PLANTS_LON = 42.685, 21.07
 LIFETIME_S = 2.5 * 3600
 NOX_PER_NO2 = 1.32
 DAYS = ["2021-10-25", "2021-01-01", "2021-02-28", "2021-05-09", "2021-09-07"]
@@ -29,7 +29,6 @@ def wind_at(time):
     return wind.speed.item(), wind.direction.item()
 
 
-
 def real_scene(path):
     lat, lon, no2 = io_tropomi.read(path)
     speed, came_from = wind_at(io_era5.overpass_time(path))
@@ -45,6 +44,7 @@ def real_scene(path):
         background=None,
     )
 
+
 def nox_per_no2(seconds):
     """Total NOx for each NO2 (Meier et al. 2024)."""
     return 1.6 * np.exp(-seconds / 1638) + 1.31
@@ -53,6 +53,7 @@ def nox_per_no2(seconds):
 def nox_kg_per_h(mol_per_s, seconds):
     """NO2 in mol/s to NOx in kg/h."""
     return units.kg_per_s_to_kg_per_h(units.no2_mol_to_kg(mol_per_s)) * nox_per_no2(seconds)
+
 
 for day in DAYS:
     scene = real_scene(file_of(day))

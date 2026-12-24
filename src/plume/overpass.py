@@ -11,7 +11,7 @@ METRES = 111_320  # in one degree of latitude
 
 
 def wind_at(time, lat, lon, wind_folder):
-    """ This is the direction and the speed of the wind at the time of the image at the location of the plant"""
+    """This is the direction and the speed of the wind at the time of the image at the location of the plant"""
     wind = ddeq.era5.read(
         sng_filename=wind_folder / f"{time:%Y-%m}_surface.nc",
         lvl_filename=wind_folder / f"{time:%Y-%m}_pressure.nc",
@@ -23,7 +23,7 @@ def wind_at(time, lat, lon, wind_folder):
 
 
 def nox_per_no2(seconds):
-    """ This is the total NOX for each NO2 after x long in the air"""
+    """This is the total NOX for each NO2 after x long in the air"""
     return 1.6 * np.exp(-seconds / 1638) + 1.31
 
 

@@ -1,4 +1,3 @@
-
 import json
 import re
 
@@ -30,10 +29,7 @@ def load_emissions(facility_id, lon):
 
     data = io_campd.plant_hourly(records)
 
-    local_time = (
-        pd.to_datetime(data["date"])
-        + pd.to_timedelta(data["hour"].astype(int), unit="h")
-    )
+    local_time = pd.to_datetime(data["date"]) + pd.to_timedelta(data["hour"].astype(int), unit="h")
 
     data.index = local_time + pd.Timedelta(hours=utc_offset(lon))
 
@@ -51,9 +47,7 @@ def match_plant(site):
 
     emissions = load_emissions(site["facility_id"], site["lon"])
 
-    data["real_kg_h"] = emissions.reindex(
-        data["time"].dt.floor("h")
-    ).to_numpy()
+    data["real_kg_h"] = emissions.reindex(data["time"].dt.floor("h")).to_numpy()
 
     data["plant"] = slug(site["name"])
     data["role"] = site["role"]
@@ -62,11 +56,7 @@ def match_plant(site):
 
 
 def main():
-    sites = [
-        site
-        for site in config.load_sites()
-        if site["role"] in ("train", "cluster")
-    ]
+    sites = [site for site in config.load_sites() if site["role"] in ("train", "cluster")]
 
     data = pd.concat(
         [match_plant(site) for site in sites],
@@ -82,33 +72,22 @@ def main():
         real=("real_kg_h", "median"),
     )
 
-    summary["percent"] = (
-        100 * summary["physics"]
-        / summary["real"].replace(0, float("nan"))
-    )
+    summary["percent"] = 100 * summary["physics"] / summary["real"].replace(0, float("nan"))
 
     print(summary.round().to_string())
 
     running = data[data["real_kg_h"] > 100]
 
-    ratio = (
-        running["nox_kg_h"] / running["real_kg_h"]
-    ).median()
+    ratio = (running["nox_kg_h"] / running["real_kg_h"]).median()
 
-    print(
-        f"\n{len(data)} images, physics gets "
-        f"{100 * ratio:.0f}% of the real number"
-    )
+    print(f"\n{len(data)} images, physics gets {100 * ratio:.0f}% of the real number")
 
     correlation = data["nox_kg_h"].corr(
         data["real_kg_h"],
         method="spearman",
     )
 
-    print(
-        f"do they go up and down together? "
-        f"{correlation:.2f} (1 is perfect, 0 is not at all)"
-    )
+    print(f"do they go up and down together? {correlation:.2f} (1 is perfect, 0 is not at all)")
 
 
 if __name__ == "__main__":

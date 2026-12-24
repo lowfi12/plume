@@ -1,4 +1,3 @@
-
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -13,9 +12,7 @@ data = pd.read_csv(
 
 good = data[data["result"] == "good"]
 
-seasons = good.resample("QS", on="time")["nox_kg_h"].agg(
-    ["median", "count"]
-)
+seasons = good.resample("QS", on="time")["nox_kg_h"].agg(["median", "count"])
 seasons = seasons[seasons["count"] >= 8]
 
 season_dates = seasons.index + pd.Timedelta(days=45)
@@ -60,10 +57,7 @@ fig.savefig(output, dpi=150)
 
 print(seasons.round().to_string())
 
-outside = (
-    (good["nox_kg_h"] > 4500) |
-    (good["nox_kg_h"] < -500)
-).sum()
+outside = ((good["nox_kg_h"] > 4500) | (good["nox_kg_h"] < -500)).sum()
 
 print(f"{outside} images outside the plot")
 print(f"saved {output}")
