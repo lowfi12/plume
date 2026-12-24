@@ -42,6 +42,8 @@ def cross_sections(scene):
     rows = []
     for distance in CUTS_M:
         inside = (np.abs(downwind - distance) <= CUT_LENGTH_M / 2) & (np.abs(side) < HALF_WIDTH_M)
+        if inside.sum()<10:
+            continue
         line_density, middle, width = fit_cut(side[inside], scene.no2[inside])
         emission = line_density * scene.u
         if scene.tau_s is not None:
