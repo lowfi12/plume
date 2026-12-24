@@ -24,7 +24,7 @@ ax.scatter(
     good["nox_kg_h"],
     s=14,
     color="silver",
-    label="one image",
+    label="one satellite pass over Obiliq",
 )
 
 ax.plot(
@@ -32,7 +32,7 @@ ax.plot(
     seasons["median"],
     "o-",
     color="indigo",
-    label="median of 3 months",
+    label="middle value of every 3 months",
 )
 
 for i, (year, value) in enumerate(known.items()):
@@ -42,15 +42,15 @@ for i, (year, value) in enumerate(known.items()):
         pd.Timestamp(year, 12, 31),
         color="darkorange",
         lw=3,
-        label="published yearly number" if i == 0 else None,
+        label="yearly average published by others" if i == 0 else None,
     )
 
 ax.set_ylim(-500, 4500)
 ax.set_ylabel("NOx (kg/h)")
-ax.set_title("Obiliq from space, physics only")
+ax.set_title("Physics measurements", fontsize=16, pad=34)
 
 ax.spines[["top", "right"]].set_visible(False)
-ax.legend(loc="upper right", ncols=3, frameon=False)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncols=3, frameon=False)
 
 output = config.REPO_ROOT / "outputs" / "obiliq_series.png"
 fig.savefig(output, dpi=150)
