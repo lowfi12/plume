@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from plume import synthetic
 from plume.synthetic import Source, make_scene
 
 physics = pytest.importorskip("plume.physics")
@@ -59,3 +60,11 @@ def test_wind_direction_a_bit_wrong(off_by):
     scene = make_scene([Source(0, 0, Q)], U, 270, background=BACKGROUND)
     scene.wind_from_degree += off_by
     assert recover(physics.turned_to_plume(scene)) == pytest.approx(Q, rel=0.05)
+
+
+def test_wide_pixels_at_the_edge_still_work(monkeypatch):
+    monkeypatch.setattr(synthetic, "PIXEL_DX_M", 10_000.0)
+    scene = make_scene([Source(0, 0, Q)], U, 200, nx=17, background=BACKGROUND)
+    cuts = physics.good_cuts(physics.cross_sections(scene))
+    assert len(cuts) >= 4
+    assert cuts["emission_mol_s"].median() == pytest.approx(Q, rel=0.10)
