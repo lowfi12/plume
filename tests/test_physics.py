@@ -52,3 +52,9 @@ def test_parallel_city_plume():
 def test_plume_width_doesnt_matter(growth):
     scene = make_scene([Source(0, 0, Q)], U, 270, background=BACKGROUND, growth=growth)
     assert recover(scene) == pytest.approx(Q, rel=0.05)
+
+@pytest.mark.parametrize("off_by", [-25, 20])
+def test_wind_direction_a_bit_wrong(off_by):
+    scene = make_scene([Source(0, 0, Q)], U, 270, background=BACKGROUND)
+    scene.wind_from_degree += off_by
+    assert recover(physics.turned_to_plume(scene)) == pytest.approx(Q, rel=0.05)
