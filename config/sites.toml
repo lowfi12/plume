@@ -146,3 +146,103 @@ country = "US"
 state = "ND"
 fuel = "lignite"
 role = "cluster"
+
+[[site]]
+name = "Colstrip"
+facility_id = 6076
+lat = 45.8831
+lon = -106.6140
+country = "US"
+state = "MT"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Craig"
+facility_id = 6021
+lat = 40.4627
+lon = -107.5912
+country = "US"
+state = "CO"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Jim Bridger"
+facility_id = 8066
+lat = 41.7378
+lon = -108.7875
+country = "US"
+state = "WY"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Laramie River"
+facility_id = 6204
+lat = 42.1103
+lon = -104.8828
+country = "US"
+state = "WY"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Dave Johnston"
+facility_id = 4158
+lat = 42.8378
+lon = -105.7769
+country = "US"
+state = "WY"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Gerald Gentleman"
+facility_id = 6077
+lat = 41.0808
+lon = -101.1408
+country = "US"
+state = "NE"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Cumberland"
+facility_id = 3399
+lat = 36.3903
+lon = -87.6539
+country = "US"
+state = "TN"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Nebraska City"
+facility_id = 6096
+lat = 40.6215
+lon = -95.7765
+country = "US"
+state = "NE"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Jeffrey"
+facility_id = 6068
+lat = 39.2825
+lon = -96.1153
+country = "US"
+state = "KS"
+fuel = "coal"
+role = "train"
+
+[[site]]
+name = "Cayuga"
+facility_id = 1001
+lat = 39.9239
+lon = -87.4272
+country = "US"
+state = "IN"
+fuel = "coal"
+role = "train"

@@ -14,9 +14,9 @@ def slug(name):
 
 
 def utc_offset(lon):
-    if lon < -105:
+    if lon < -104:
         return 7
-    if lon < -87:
+    if lon < -87.5:
         return 6
     return 5
 
