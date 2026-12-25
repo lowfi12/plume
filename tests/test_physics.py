@@ -43,7 +43,7 @@ def test_decay_corrected():
     assert recover(scene) == pytest.approx(Q, rel=0.05)
 
 
-@pytest.mark.xfail(strict=True, reason="Phase 4: Prishtina handling not written yet")
+@pytest.mark.xfail(strict=True, reason="the cuts count the city too, two_plumes splits it")
 def test_parallel_city_plume():
     scene = make_scene([Source(0, 0, Q), Source(0, -7000, 5.0)], U, 270, background=BACKGROUND)
     assert recover(scene) == pytest.approx(Q, rel=0.10)
