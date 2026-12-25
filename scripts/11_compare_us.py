@@ -40,6 +40,7 @@ def match_plant(site):
     path = PROCESSED / f"physics_{slug(site['name'])}.csv"
 
     if not path.exists():
+        print(f"{path.name} is missing, plant left out")
         return pd.DataFrame()
 
     data = pd.read_csv(path, parse_dates=["time"])
@@ -63,6 +64,7 @@ def main():
         ignore_index=True,
     )
 
+    print(f"{data['real_kg_h'].isna().sum()} images left out, no real number for their hour")
     data = data.dropna(subset=["real_kg_h"])
     data.to_csv(PROCESSED / "us_matched.csv", index=False)
 

@@ -88,7 +88,7 @@ def main():
             stamp = datetime.now().isoformat(timespec="seconds")
             with open(LOG, "a") as log:
                 log.write(f"{stamp}  {name} {year}-{month:02d}  {len(files)} files\n")
-            print(f"{name:<16} {year}-{month:02d}  {len(files)} files")
+            print(f"{name:<16} {year}-{month:02d}  {len(files)} files, {status}")
         pending = still_waiting
         if pending:
             print(f"{len(pending)} months still being cut at NASA, checking again in 5 minutes")

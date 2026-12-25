@@ -2,12 +2,20 @@
 
 import ddeq
 import numpy as np
+import pandas as pd
+import xarray as xr
 
 from plume import io_era5, io_tropomi, physics, units
 from plume.synthetic import Scene
 
 LIFETIME_S = 2.5 * 3600
 METRES = 111_320  # in one degree of latitude
+
+
+def has_wind(time, wind_folder):
+    with xr.open_dataset(wind_folder / f"{time:%Y-%m}_surface.nc") as file:
+        hours = file["valid_time"].to_index()
+    return abs(hours - time).min() < pd.Timedelta(minutes=31)
 
 
 def wind_at(time, lat, lon, wind_folder):
@@ -34,6 +42,8 @@ def estimate(path, lat, lon, wind_folder):
     row = {"time": io_era5.overpass_time(path), "pixels": int((np.hypot(x, y) < 30_000).sum())}
     if row["pixels"] < 40:
         return row | {"result": "too cloudy"}
+    if not has_wind(row["time"], wind_folder):
+        return row | {"result": "no wind"}
 
     speed, came_from = wind_at(row["time"], lat, lon, wind_folder)
     row |= {"wind_m_s": speed, "wind_from": came_from}

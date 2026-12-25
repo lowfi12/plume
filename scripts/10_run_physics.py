@@ -1,5 +1,5 @@
+import argparse
 import re
-import sys
 
 import pandas as pd
 
@@ -27,6 +27,7 @@ def run(name, lat, lon, wind_folder):
     rows = []
     for folder in sorted((RAW / "tropomi" / name).glob("20*")):
         if not (wind_folder / f"{folder.name}_surface.nc").exists():
+            print(f"{name} {folder.name}: no wind file, skipped")
             continue
         for path in sorted(folder.glob("*.nc")):
             try:
@@ -39,7 +40,9 @@ def run(name, lat, lon, wind_folder):
 
 
 def main():
-    area = sys.argv[1]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("area", choices=["obiliq", "us"])
+    area = parser.parse_args().area
     OUT.mkdir(parents=True, exist_ok=True)
     for name, lat, lon in places(area):
         table = run(name, lat, lon, RAW / "era5" / area)
