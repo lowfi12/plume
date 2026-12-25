@@ -48,7 +48,7 @@ def main():
         months = [(2021, 7)] if args.test else io_tropomi.months_between(first, last)
         box = io_tropomi.box_around(lat, lon)
         for year, month in months:
-            if len(pending) >= 8:
+            if len(pending) >= 40:
                 break
             folder = RAW / name / f"{year}-{month:02d}"
             if (folder / "done.txt").exists():
