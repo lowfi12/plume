@@ -13,6 +13,7 @@ PLANTS = [
     "new_madrid",
     "labadie",
     "miami_fort",
+    "colstrip",
 ]
 
 FEATURES = ["season", "wind_m_s", "pixels", "cuts", "turned"]
@@ -22,7 +23,7 @@ REQUIRED = [
     "plant",
     "time",
     "real_kg_h",
-    "nox_kg_h",
+    "split",
     "wind_m_s",
     "pixels",
     "cuts",
@@ -32,7 +33,7 @@ REQUIRED = [
 
 
 def load_data():
-    table = pd.read_csv(PROCESSED / "us_matched.csv")
+    table = pd.read_csv(PROCESSED / "us_split.csv")
 
     missing = set(REQUIRED) - set(table.columns)
     if missing:
@@ -48,7 +49,7 @@ def load_data():
         & table["time"].notna()
         & (table["real_kg_h"] > 100)
         & np.isfinite(table["real_kg_h"])
-        & np.isfinite(table["nox_kg_h"])
+        & np.isfinite(table["split"])
     )
 
     table = table.loc[valid].copy()
@@ -76,7 +77,7 @@ def add_features(table):
     angle = (table["plume_from"] - table["wind_from"] + 180) % 360 - 180
 
     table["turned"] = angle.abs()
-    table["physics"] = table["nox_kg_h"].clip(lower=50)
+    table["physics"] = table["split"].clip(lower=50)
 
     return table
 

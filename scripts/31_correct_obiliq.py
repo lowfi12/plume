@@ -17,8 +17,8 @@ def main():
 
     trees = train.new_trees().fit(us[train.FEATURES], error, sample_weight=weights)
 
-    obiliq = pd.read_csv(train.PROCESSED / "physics_obiliq.csv", parse_dates=["time"])
-    obiliq = train.add_features(obiliq[obiliq["result"] == "good"])
+    obiliq = pd.read_csv(train.PROCESSED / "obiliq_split.csv", parse_dates=["time"])
+    obiliq = train.add_features(obiliq.rename(columns={"plants": "split"}))
     obiliq["trees"] = obiliq["physics"] * np.exp(trees.predict(obiliq[train.FEATURES]))
     obiliq.to_csv(train.PROCESSED / "obiliq_corrected.csv", index=False)
 
