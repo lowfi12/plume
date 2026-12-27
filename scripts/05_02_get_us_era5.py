@@ -6,8 +6,7 @@ from plume import config, io_era5
 
 TROPOMI = config.REPO_ROOT / "data" / "raw" / "tropomi"
 RAW = config.REPO_ROOT / "data" / "raw" / "era5" / "us"
-PLANTS = [site for site in config.load_sites() if site["role"] in ("train", "cluster")]
-MONTHS = ["2021-07"] if "--test" in sys.argv else [f"2021-{month:02}" for month in range(1, 13)]
+PLANTS = config.sites_with_role("train") + config.sites_with_role("cluster")
 
 
 def us_area():
@@ -20,34 +19,38 @@ def us_area():
 
 
 def daytime_hours(month):
-    paths = [path for path in TROPOMI.glob(f"*/{month}/*.nc") if "obiliq" not in path.parts]
-    times = [io_era5.overpass_time(path) for path in paths]
-    times = [time for time in times if time is not None and time.hour >= 14]
+    times = []
+    for path in TROPOMI.glob(f"*/{month}/*.nc"):
+        if "obiliq" in path.parts:
+            continue
+        time = io_era5.overpass_time(path)
+        if time is not None and time.hour >= 14:
+            times.append(time)
     print(f"{month}: {len(times)} daytime images")
     return io_era5.hours_around(times)
 
 
-def download(client, dataset, request, path):
-    if path.exists():
-        return
-    partial = path.with_suffix(".part")
-    client.retrieve(dataset, request, str(partial))
-    partial.rename(path)
-    print(f"{path.name}: {path.stat().st_size / 1e6:.0f} MB")
-
-
 def main():
+    months = range(1, 13)
+    if "--test" in sys.argv:
+        months = [7]
+
     RAW.mkdir(parents=True, exist_ok=True)
-    client = cdsapi.Client(url=config.get_secret("CDSAPI_URL"), key=config.get_secret("CDSAPI_KEY"))
+    url = config.get_secret("CDSAPI_URL")
+    key = config.get_secret("CDSAPI_KEY")
+    client = cdsapi.Client(url=url, key=key)
     area = us_area()
-    for month in MONTHS:
+
+    for number in months:
+        month = f"2021-{number:02}"
         hours = daytime_hours(month)
-        pressure = io_era5.era5_request(
-            hours, area, io_era5.PRESSURE_VARIABLES, io_era5.PRESSURE_LEVELS
-        )
-        surface = io_era5.era5_request(hours, area, io_era5.SURFACE_VARIABLES)
-        download(client, io_era5.PRESSURE_DATASET, pressure, RAW / f"{month}_pressure.nc")
-        download(client, io_era5.SURFACE_DATASET, surface, RAW / f"{month}_surface.nc")
+
+        variables = io_era5.PRESSURE_VARIABLES
+        request = io_era5.era5_request(hours, area, variables, io_era5.PRESSURE_LEVELS)
+        download(client, io_era5.PRESSURE_DATASET, request, RAW / f"{month}_pressure.nc")
+
+        request = io_era5.era5_request(hours, area, io_era5.SURFACE_VARIABLES)
+        download(client, io_era5.SURFACE_DATASET, request, RAW / f"{month}_surface.nc")
     print("done")
 
 

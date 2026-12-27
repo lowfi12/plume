@@ -72,3 +72,16 @@ def era5_request(hours, area, variables, levels=None):
     if levels is not None:
         request["pressure_level"] = [str(level) for level in levels]
     return request
+
+
+def download(client, dataset, request, path):
+    if path.exists():
+        print(f"{path.name}: already here")
+        return
+    partial = path.with_suffix(".part")
+    client.retrieve(dataset, request, str(partial))
+    partial.rename(path)
+    size = path.stat().st_size / 1e6
+    with open(path.parent / "log.txt", "a") as log:
+        log.write(f"{pd.Timestamp.now():%Y-%m-%d %H:%M} {path.name} {size:.2f} MB\n")
+    print(f"{path.name}: {size:.2f} MB")
