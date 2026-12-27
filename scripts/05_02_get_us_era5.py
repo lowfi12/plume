@@ -47,10 +47,10 @@ def main():
 
         variables = io_era5.PRESSURE_VARIABLES
         request = io_era5.era5_request(hours, area, variables, io_era5.PRESSURE_LEVELS)
-        download(client, io_era5.PRESSURE_DATASET, request, RAW / f"{month}_pressure.nc")
+        io_era5.download(client, io_era5.PRESSURE_DATASET, request, RAW / f"{month}_pressure.nc")
 
         request = io_era5.era5_request(hours, area, io_era5.SURFACE_VARIABLES)
-        download(client, io_era5.SURFACE_DATASET, request, RAW / f"{month}_surface.nc")
+        io_era5.download(client, io_era5.SURFACE_DATASET, request, RAW / f"{month}_surface.nc")
     print("done")
 
 
