@@ -10,15 +10,11 @@ TONNES = {2020: 16_213, 2021: 14_768, 2025: 14_681}
 
 def main():
     us = train.load_data()
-    error = np.log(us["real_kg_h"] / us["physics"])
-
-    weights = 1 / us.groupby("plant")["plant"].transform("size")
-    weights /= weights.mean()
-
-    trees = train.new_trees().fit(us[train.FEATURES], error, sample_weight=weights)
+    trees = train.fit_trees(us)
 
     obiliq = pd.read_csv(train.PROCESSED / "obiliq_split.csv", parse_dates=["time"])
-    obiliq = train.add_features(obiliq.rename(columns={"plants": "split"}))
+    obiliq = obiliq.rename(columns={"plants": "split"}).assign(plant="obiliq")
+    obiliq = train.add_features(obiliq)
     obiliq["trees"] = obiliq["physics"] * np.exp(trees.predict(obiliq[train.FEATURES]))
     obiliq.to_csv(train.PROCESSED / "obiliq_corrected.csv", index=False)
 
