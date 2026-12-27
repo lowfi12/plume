@@ -31,9 +31,11 @@ def add_features(table):
     table = table.copy()
     days = np.where(table["time"].dt.is_leap_year, 366, 365)
     table["season"] = -np.cos(2 * np.pi * (table["time"].dt.day_of_year - 15) / days)
-    table["turned"] = ((table["plume_from"] - table["wind_from"] + 180) % 360 - 180).abs()
+    turn = (table["plume_from"] - table["wind_from"] + 180) % 360 - 180
+    table["turned"] = turn.abs()
 
-    print(f"{(table['split'] < 50).sum()} of {len(table)} images are under 50 kg/h, raised to 50")
+    low = (table["split"] < 50).sum()
+    print(f"{low} of {len(table)} images are under 50 kg/h, raised to 50")
     table["physics"] = table["split"].clip(lower=50)
     return table
 
@@ -44,8 +46,10 @@ def load_data():
     if missing:
         raise SystemExit(f"no images of {sorted(missing)} in us_split.csv")
 
-    running = table["plant"].isin(PLANTS) & (table["real_kg_h"] > 100)
-    table = add_features(table[running]).dropna(subset=[*FEATURES, "physics"])
+    table = table[table["plant"].isin(PLANTS)]
+    table = table[table["real_kg_h"] > 100]
+    table = add_features(table)
+    table = table.dropna(subset=FEATURES + ["physics"])
     print(f"{len(table)} images across {table['plant'].nunique()} plants")
     return table
 
@@ -55,7 +59,8 @@ def log_error(table):
 
 
 def fit_trees(table):
-    weights = 1 / table.groupby("plant")["plant"].transform("size")
+    images = table.groupby("plant")["plant"].transform("size")
+    weights = 1 / images
     trees = lgb.LGBMRegressor(
         objective="regression_l1",
         n_estimators=200,
@@ -68,62 +73,58 @@ def fit_trees(table):
         random_state=0,
         verbosity=-1,
     )
-    return trees.fit(table[FEATURES], log_error(table), sample_weight=weights / weights.mean())
+    trees.fit(table[FEATURES], log_error(table), sample_weight=weights / weights.mean())
+    return trees
 
 
-def score(rows):
-    scores = {}
-    for method in METHODS:
-        ratio = rows[method] / rows["real_kg_h"]
-        error = (ratio - 1).abs()
-        scores[method] = {
-            "median_error_%": 100 * error.median(),
-            "p90_error_%": 100 * error.quantile(0.9),
-            "median_ratio_%": 100 * ratio.median(),
-            "median_log_error": np.log(ratio).abs().median(),
-            "spearman": rows[method].corr(rows["real_kg_h"], method="spearman"),
-        }
-    return pd.DataFrame(scores).T.rename_axis("method")
+def predict_unseen(table):
+    predicted = []
+    for plant, test in table.groupby("plant"):
+        learn = table[table["plant"] != plant]
+        test = test.copy()
+
+        usual_error = log_error(learn).groupby(learn["plant"]).median().median()
+        test["one_number"] = test["physics"] * np.exp(usual_error)
+
+        trees = fit_trees(learn)
+        test["trees"] = test["physics"] * np.exp(trees.predict(test[FEATURES]))
+        predicted.append(test)
+    return pd.concat(predicted)
 
 
 def report(rows, title):
-    plants = rows.groupby("plant")[[*METHODS, "real_kg_h"]].apply(score)
-    print(f"\n{title}\n\nAll images pooled:")
-    print(score(rows).round(3).to_string())
-    print("\nEqual-weight average across plants:")
-    print(plants.groupby("method").mean().round(3).to_string())
-    print("\nIndividual plants:")
-    print(plants.round(3).to_string())
+    error = pd.DataFrame()
+    follows = pd.DataFrame()
+    for plant, images in rows.groupby("plant"):
+        real = images["real_kg_h"]
+        for method in METHODS:
+            percent = 100 * images[method] / real
+            error.loc[plant, method] = (percent - 100).abs().median()
+            follows.loc[plant, method] = images[method].corr(real, method="spearman")
+    error.loc["average"] = error.mean()
+    follows.loc["average"] = follows.mean()
+
+    print(f"\n{title}, error in %:")
+    print(error.round(1).to_string())
+    print(f"\n{title}, how well they follow the real number:")
+    print(follows.round(2).to_string())
 
 
 def main():
     table = load_data()
+    print(table["plant"].value_counts().to_string())
 
-    done = []
-    for plant, test in table.groupby("plant"):
-        learn = table[table["plant"] != plant]
-        one_number = log_error(learn).groupby(learn["plant"]).median().median()
-        test = test.assign(
-            one_number=test["physics"] * np.exp(one_number),
-            trees=test["physics"] * np.exp(fit_trees(learn).predict(test[FEATURES])),
-        )
-        done.append(test)
-    done = pd.concat(done)
-    done.to_csv(PROCESSED / "us_predictions.csv", index=False)
+    predicted = predict_unseen(table)
+    predicted.to_csv(PROCESSED / "us_predictions.csv", index=False)
+    report(predicted, "single images")
 
-    print("\nImages per plant:")
-    print(done.groupby("plant").size().to_string())
-    report(done, "Image-level performance")
+    month = predicted["time"].dt.month.rename("month")
+    months = predicted.groupby(["plant", month])[METHODS + ["real_kg_h"]].median()
+    report(months, "months")
 
-    by_month = done.groupby(["plant", done["time"].dt.to_period("M").rename("month")])
-    months = by_month[[*METHODS, "real_kg_h"]].median()
-    months["images"] = by_month.size()
-    print("\nMonthly sample sizes:")
-    print(months.groupby("plant")["images"].agg(["count", "median", "min"]).to_string())
-    report(months, "Monthly performance")
-
-    print("\nWhat the trees look at most:")
-    looks = pd.Series(fit_trees(table).feature_importances_, FEATURES)
+    trees = fit_trees(table)
+    looks = pd.Series(trees.feature_importances_, FEATURES)
+    print("\nwhat the trees look at most:")
     print(looks.sort_values(ascending=False).to_string())
 
 
