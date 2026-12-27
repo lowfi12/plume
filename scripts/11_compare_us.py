@@ -1,5 +1,4 @@
 import json
-import re
 
 import pandas as pd
 
@@ -7,10 +6,6 @@ from plume import config, io_campd
 
 CAMPD = config.REPO_ROOT / "data" / "raw" / "campd"
 PROCESSED = config.REPO_ROOT / "data" / "processed"
-
-
-def slug(name):
-    return re.sub(r"\W+", "_", name.lower())
 
 
 def utc_offset(lon):
@@ -37,7 +32,7 @@ def load_emissions(facility_id, lon):
 
 
 def match_plant(site):
-    path = PROCESSED / f"physics_{slug(site['name'])}.csv"
+    path = PROCESSED / f"physics_{config.slug(site['name'])}.csv"
 
     if not path.exists():
         print(f"{path.name} is missing, plant left out")
@@ -50,7 +45,7 @@ def match_plant(site):
 
     data["real_kg_h"] = emissions.reindex(data["time"].dt.floor("h")).to_numpy()
 
-    data["plant"] = slug(site["name"])
+    data["plant"] = config.slug(site["name"])
     data["role"] = site["role"]
 
     return data

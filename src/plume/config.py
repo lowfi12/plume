@@ -1,6 +1,7 @@
 """Project settings: secret keys from .env, and the list of sites from config/sites.toml."""
 
 import os
+import re
 import tomllib
 from pathlib import Path
 
@@ -42,3 +43,8 @@ def load_sites(path: Path = SITES_FILE) -> list[dict]:
 def sites_with_role(role: str, path: Path = SITES_FILE) -> list[dict]:
     """Only the sites with this role, e.g. sites_with_role("target")."""
     return [site for site in load_sites(path) if site["role"] == role]
+
+
+def slug(name: str) -> str:
+    """The folder name of a plant: Milton R. Young -> milton_r_young."""
+    return re.sub(r"\W+", "_", name.lower())

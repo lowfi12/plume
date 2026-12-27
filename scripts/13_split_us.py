@@ -1,5 +1,3 @@
-import re
-
 import numpy as np
 import pandas as pd
 
@@ -13,11 +11,7 @@ PROCESSED = config.REPO_ROOT / "data" / "processed"
 NEIGHBOUR_M = 60_000
 
 
-def slug(name):
-    return re.sub(r"\W+", "_", name.lower())
-
-
-SITES = {slug(site["name"]): site for site in config.load_sites() if "facility_id" in site}
+SITES = {config.slug(site["name"]): site for site in config.load_sites() if "facility_id" in site}
 
 
 def metres_from(site, lat, lon):

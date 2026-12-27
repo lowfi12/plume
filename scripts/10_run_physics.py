@@ -1,5 +1,4 @@
 import argparse
-import re
 
 import pandas as pd
 
@@ -9,16 +8,11 @@ RAW = config.REPO_ROOT / "data" / "raw"
 OUT = config.REPO_ROOT / "data" / "processed"
 
 
-def slug(name):
-    """The folder name of a plant: Milton R. Young -> milton_r_young."""
-    return re.sub(r"\W+", "_", name.lower())
-
-
 def places(area):
     """Folder name, latitude and longitude of every plant in this area."""
     if area == "us":
         sites = [site for site in config.load_sites() if site["role"] in ("train", "cluster")]
-        return [(slug(site["name"]), site["lat"], site["lon"]) for site in sites]
+        return [(config.slug(site["name"]), site["lat"], site["lon"]) for site in sites]
     return [("obiliq", 42.685, 21.07)]  # halfway between Kosova A and B
 
 

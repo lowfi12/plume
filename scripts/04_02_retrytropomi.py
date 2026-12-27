@@ -13,12 +13,7 @@ AT_ONCE = 8
 WAITING = {"accepted", "previewing", "running", "running_with_errors"}
 
 
-def slug(name):
-    """The folder name of a plant: Milton R. Young -> milton_r_young."""
-    return re.sub(r"\W+", "_", name.lower())
-
-
-PLACES = {slug(site["name"]): (site["lat"], site["lon"]) for site in config.load_sites()}
+PLACES = {config.slug(site["name"]): (site["lat"], site["lon"]) for site in config.load_sites()}
 
 
 def orbits(text):

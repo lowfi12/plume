@@ -12,10 +12,6 @@ RAW = config.REPO_ROOT / "data" / "raw" / "tropomi"
 LOG = RAW / "download_log.txt"
 
 
-def slug(name):
-    return name.lower().replace(".", "").replace(" ", "_")
-
-
 def places(us_year):
     """(folder name, lat, lon, first day, last day), this is for every box or site"""
     sites = config.load_sites()
@@ -26,7 +22,7 @@ def places(us_year):
     for s in sites:
         if s["role"] in ("train", "cluster"):
             first, last = datetime(us_year, 1, 1), datetime(us_year, 12, 31)
-            found.append((slug(s["name"]), s["lat"], s["lon"], first, last))
+            found.append((config.slug(s["name"]), s["lat"], s["lon"], first, last))
     return found
 
 
