@@ -1,5 +1,6 @@
 from concurrent.futures import ProcessPoolExecutor
 from importlib import import_module
+from itertools import chain
 
 import numpy as np
 
@@ -16,9 +17,18 @@ IMAGES = 12
 
 def make_plant(rng):
     return {
-        "kg_h": 1_000 * np.exp(rng.normal(0, 0.45)),
+        "usual_kg_h": 1_000 * np.exp(rng.normal(0, 0.45)),
         "lifetime_s": LIFETIME_S * np.exp(rng.normal(0, 0.45)),
         "seen": rng.uniform(0.5, 0.9),
+    }
+
+
+def make_day(rng, plant):
+    return plant | {
+        "real_kg_h": plant["usual_kg_h"] * np.exp(rng.normal(0, 0.2)),
+        "wind_m_s": np.clip(rng.gamma(4, 1.3), 2, 12),
+        "wind_from": rng.uniform(0, 360),
+        "season": np.cos(rng.uniform(0, 2 * np.pi)),
     }
 
 
@@ -28,13 +38,26 @@ def make_pixels(rng):
     x, y = np.meshgrid(x, y)
     x, y = physics.along_wind(x.ravel(), y.ravel(), rng.uniform(0, 360))
 
-    stripes = np.sin(x / rng.uniform(8_000, 20_000) + rng.uniform(0, 6))
-    stripes += np.cos(y / rng.uniform(8_000, 20_000) + rng.uniform(0, 6))
-    clear = stripes > rng.uniform(-2, 0.2)
+    clouds = np.sin(x / rng.uniform(8_000, 20_000) + rng.uniform(0, 6))
+    clouds += np.cos(y / rng.uniform(8_000, 20_000) + rng.uniform(0, 6))
+    clear = clouds > rng.uniform(-2, 0.2)
     return x[clear], y[clear]
 
 
-def dirty_air(rng, x, y):
+def make_smoke(rng, day, x, y):
+    kg_h = day["real_kg_h"] * day["seen"]
+    plant = Source(x_m=0, y_m=0, Q=units.no2_kg_to_mol(units.kg_per_h_to_kg_per_s(kg_h)))
+    speed = day["wind_m_s"] * np.exp(rng.normal(0, 0.25))
+    lifetime_s = day["lifetime_s"] * np.exp(rng.normal(-0.25 * day["season"], 0.25))
+    wind_from = day["wind_from"] + rng.normal(0, 12)
+    growth = 0.12 * np.exp(rng.normal(0, 0.4))
+
+    width = two_plumes.PLANTS_WIDTH_M
+    nox = plume_column(x, y, plant, speed, wind_from, lifetime_s, width, growth)
+    return nox / nox_per_no2(np.hypot(x, y) / speed)
+
+
+def make_dirty_air(rng, x, y):
     no2 = 2e-5 + rng.normal(0, 3e-10) * x + rng.normal(0, 3e-10) * y
     for _ in range(4):
         distance = np.hypot(x - rng.uniform(-60_000, 60_000), y - rng.uniform(-60_000, 60_000))
@@ -43,21 +66,17 @@ def dirty_air(rng, x, y):
     return no2 + rng.normal(0, 1.3e-5, x.size)
 
 
-def make_smoke(rng, plant, x, y, kg_h, wind_m_s, wind_from, season):
-    mol_s = units.no2_kg_to_mol(units.kg_per_h_to_kg_per_s(kg_h * plant["seen"]))
-    speed = wind_m_s * np.exp(rng.normal(0, 0.25))
-    lifetime_s = plant["lifetime_s"] * np.exp(rng.normal(0.25 * -season, 0.25))
-    smoke = plume_column(
-        x,
-        y,
-        Source(x_m=0, y_m=0, Q=mol_s),
-        speed,
-        wind_from + rng.normal(0, 12),
-        lifetime_s,
-        sigma0=two_plumes.PLANTS_WIDTH_M,
-        growth=0.12 * np.exp(rng.normal(0, 0.4)),
-    )
-    return smoke / nox_per_no2(np.hypot(x, y) / speed)
+def find_plume(day, x, y, no2):
+    scene = Scene(x, y, no2, None, [], day["wind_m_s"], day["wind_from"], LIFETIME_S, None)
+    scene = physics.turned_to_plume(scene)
+    cuts = physics.good_cuts(physics.cross_sections(scene))
+    return scene.wind_from_degree, len(cuts)
+
+
+def split_kg_h(day, x, y, no2):
+    place = [(two_plumes.PLANTS, two_plumes.PLANTS_WIDTH_M)]
+    mol_s = two_plumes.split(x, y, no2, day["wind_m_s"], day["wind_from"], place)[0]
+    return max(units.kg_per_s_to_kg_per_h(units.no2_mol_to_kg(mol_s)), 50)
 
 
 def make_image(rng, plant):
@@ -67,30 +86,22 @@ def make_image(rng, plant):
     if pixels < 40:
         return None
 
-    kg_h = plant["kg_h"] * np.exp(rng.normal(0, 0.2))
-    wind_m_s = np.clip(rng.gamma(4, 1.3), 2, 12)
-    wind_from = rng.uniform(0, 360)
-    season = np.cos(rng.uniform(0, 2 * np.pi))
-    no2 = make_smoke(rng, plant, x, y, kg_h, wind_m_s, wind_from, season) + dirty_air(rng, x, y)
-
-    scene = Scene(x, y, no2, None, [], wind_m_s, wind_from, LIFETIME_S, None)
-    turned = physics.turned_to_plume(scene)
-    cuts = len(physics.good_cuts(physics.cross_sections(turned)))
+    day = make_day(rng, plant)
+    no2 = make_smoke(rng, day, x, y) + make_dirty_air(rng, x, y)
+    plume_from, cuts = find_plume(day, x, y, no2)
     if cuts < 4:
         return None
 
-    place = [(two_plumes.PLANTS, two_plumes.PLANTS_WIDTH_M)]
-    split = two_plumes.split(x, y, no2, wind_m_s, wind_from, place)[0]
-    guess = max(units.kg_per_s_to_kg_per_h(units.no2_mol_to_kg(split)), 50)
-
-    downwind, side = physics.along_wind(x, y, turned.wind_from_degree)
-    smoke = real.against_split(downwind, side, no2, wind_m_s, guess)
+    guess = split_kg_h(day, x, y, no2)
+    downwind, side = physics.along_wind(x, y, plume_from)
+    smoke = real.against_split(downwind, side, no2, day["wind_m_s"], guess)
     size = np.full(x.size, np.hypot(PIXEL_DX_M, PIXEL_DY_M) / 2)
     picture = real.make_picture(downwind, side, size, smoke)
 
-    turn = abs((turned.wind_from_degree - wind_from + 180) % 360 - 180)
-    facts = [season, wind_m_s, pixels, cuts, turn, plant["seen"]]
-    return picture, facts, np.log(kg_h * plant["seen"] / guess)
+    turned = abs((plume_from - day["wind_from"] + 180) % 360 - 180)
+    facts = day | {"pixels": pixels, "cuts": cuts, "turned": turned}
+    answer = np.log(day["real_kg_h"] * day["seen"] / guess)
+    return picture, [facts[name] for name in real.FACTS], answer
 
 
 def make_images(number):
@@ -106,9 +117,9 @@ def make_images(number):
 
 def main():
     with ProcessPoolExecutor() as workers:
-        plants = list(workers.map(make_images, range(PLANTS), chunksize=20))
+        plants = workers.map(make_images, range(PLANTS), chunksize=20)
+        pictures, facts, answers = zip(*chain.from_iterable(plants))
 
-    pictures, facts, answers = zip(*[image for plant in plants for image in plant])
     pictures = np.stack(pictures).astype("float32")
     np.savez_compressed(
         OUT,

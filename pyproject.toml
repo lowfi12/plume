@@ -28,6 +28,7 @@ dependencies = [
     "harmony-py",
     # ML
     "scikit-learn",
+    "torch",
     "lightgbm",
     # output
     "matplotlib",
