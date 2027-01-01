@@ -1,6 +1,6 @@
 # Plume
 
-(docs/plume.png)
+![Plume](docs/plume.png)
 
 
 ![CI](https://github.com/lowfi12/plume/actions/workflows/ci.yml/badge.svg)
@@ -81,4 +81,6 @@ I used [Beirle et al. 2023](https://essd.copernicus.org/articles/15/3051/2023/),
 
 ### P.s
 Vaken 
+
+
 [Plume by Ecco2k](https://www.youtube.com/watch?v=GvQ8x4M3Fk0)
