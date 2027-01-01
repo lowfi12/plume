@@ -77,13 +77,11 @@ def make_scene(
     x_edges = (np.arange(nx + 1) - nx / 2) * PIXEL_DX_M
     y_edges = (np.arange(ny + 1) - ny / 2) * PIXEL_DY_M
 
-    
     fx = (np.arange(oversample) + 0.5) / oversample
     sub_x = (x_edges[:-1, None] + fx[None, :] * PIXEL_DX_M).ravel()
     sub_y = (y_edges[:-1, None] + fx[None, :] * PIXEL_DY_M).ravel()
     sx, sy = np.meshgrid(sub_x, sub_y)
 
-    
     fine = np.zeros_like(sx)
     for source in sources:
         fine += plume_column(sx, sy, source, u, wind_from_degree, tau_s, sigma0, growth)
@@ -91,12 +89,10 @@ def make_scene(
     no2 = fine.reshape(ny, oversample, nx, oversample).mean(axis=(1, 3))
     no2 = no2 + background
 
-
     if noise_std > 0:
         rng = np.random.default_rng(seed)
         no2 = no2 + rng.normal(0.0, noise_std, size=no2.shape)
 
-    
     x, y = np.meshgrid((x_edges[:-1] + x_edges[1:]) / 2, (y_edges[:-1] + y_edges[1:]) / 2)
     return Scene(
         x=x,

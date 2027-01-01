@@ -19,7 +19,7 @@ class PlumeNet(nn.Module):
             step(16, 32),
             nn.MaxPool2d(2),
             step(32, 64),
-            nn.AdaptiveAvgPool2d((2, 4)),  
+            nn.AdaptiveAvgPool2d((2, 4)),
             nn.Flatten(),
         )
         self.describe = nn.Sequential(
