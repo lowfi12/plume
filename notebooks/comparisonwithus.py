@@ -14,7 +14,6 @@ names = {site["facility_id"]: site["name"] for site in config.load_sites() if "f
 hours = pd.read_parquet(PROCESSED / "campd_hourly_2023.parquet").groupby("facility_id")
 power = pd.read_csv(PROCESSED / "kosovo_units.csv", parse_dates=["time"], index_col="time")
 
-# thousand tonnes and TWh, so both fit on one scale
 plants = hours[["nox_kg_h", "gross_load_mw"]].sum().rename(index=names) / 1e6
 plants.columns = ["nox", "twh"]
 us = plants.mean()
